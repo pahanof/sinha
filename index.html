@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>සිංහගිරි අසිපත — SINHAGIRI ASIPATHA | හෙළදිව මහා වංශකතාව</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;600;700;800&family=Noto+Serif+Sinhala:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b1508'/%3E%3Cpath d='M7 24 L25 6 M20 6 L25 6 L25 11 M9 19 L13 23' stroke='%23f4c542' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- TITLE / START SCREEN -->
+  <section id="title-screen" class="active">
+    <div class="title-bg"></div>
+    <div class="title-vignette"></div>
+    <div id="leaf-layer"></div>
+    <div class="title-content">
+      <div class="royal-crest">☸ හෙළදිව මහා වංශකතාව • 3D OPEN-WORLD ACTION RPG ☸</div>
+      <h1 class="game-logo">සිංහගිරි අසිපත</h1>
+      <div class="game-sub">SINHAGIRI ASIPATHA • සිංහගිරි රාජධානියේ නිදහස් සටන</div>
+      <div class="sword-divider"><span></span><i>⚔</i><span></span></div>
+
+      <div id="load-box">
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <div id="load-text">ත්‍රිමාණ ලෝකය සහ සිංහල හඬ පට සූදානම් වෙමින් පවතී... 0%</div>
+      </div>
+
+      <div id="menu-buttons" class="hidden">
+        <button id="btn-continue" class="ola-btn primary hidden">කතාව ඉදිරියට ගෙනයන්න</button>
+        <button id="btn-new" class="ola-btn primary">අලුත් වීර චාරිකාවක් අරඹන්න</button>
+        <button id="btn-controls" class="ola-btn">සටන් සහ පාලන විධාන</button>
+      </div>
+
+      <div id="controls-card" class="modal-card hidden">
+        <h3>⚔ සටන් සහ පාලන විධාන (Controls)</h3>
+        <div class="key-grid">
+          <div><b>W A S D</b><span>ඇවිදීම / දිවීම</span></div>
+          <div><b>Shift</b><span>වේගයෙන් දිවීම (Sprint)</span></div>
+          <div><b>Space / C</b><span>පැනීම / පඳුරු තුළ සැඟවීම</span></div>
+          <div><b>Q</b><span>පෙරළී පහර මඟහැරීම (Dodge Roll)</span></div>
+          <div><b>Left Click</b><span>අසිපත් පහර / විදීම / වෙඩි තැබීම</span></div>
+          <div><b>Right Click</b><span>පලිහෙන් වැළැක්වීම (Parry) / ඉලක්කය</span></div>
+          <div><b>F / V</b><span>ප්‍රබල දැඩි පහර / අංගම් පා පහර</span></div>
+          <div><b>1 / 2 / 3 / 4</b><span>අසිපත / දුන්න / තුවක්කුව / අංගම්</span></div>
+          <div><b>E / G</b><span>ක්‍රියා කිරීම, අසු-ඇතා පැදීම / ආයුබෝවන්</span></div>
+          <div><b>H / K / Z</b><span>ප්‍රාණ ඔසුව / අසු කැඳවීම / රහස් මන්ත්‍ර</span></div>
+          <div><b>M / J / P</b><span>විශාල සිතියම / මෙහෙයුම් පොත / හඬ සැකසුම්</span></div>
+          <div><b>B / U / T</b><span>ඔසු මල්ල / අංගම් කුසලතා / කාලගුණය</span></div>
+        </div>
+        <button id="btn-close-controls" class="ola-btn">ආපසු</button>
+      </div>
+    </div>
+    <div class="title-footer">
+      <span>සම්පූර්ණ සිංහල හඬකැවීම් සහිතයි • 3200m × 3200m විශාල විවෘත ලෝකය</span>
+      <button id="btn-mute-title" class="icon-pill">🔊 සංගීතය සක්‍රීයයි</button>
+    </div>
+  </section>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Active Quest & Side Quest -->
+    <div id="quest-hud" class="kandyan-panel">
+      <div class="q-badge" id="q-type">ප්‍රධාන මෙහෙයුම</div>
+      <div class="q-title" id="q-title">අංගම් මඩුවේ පළමු පරීක්ෂණය</div>
+      <div class="q-step" id="q-step">දේවින්ද ගුරුන්නාන්සේ හමුවන්න</div>
+      <div class="q-dist" id="q-dist">දුර: 0m</div>
+      <div class="q-hint">[J] මෙහෙයුම් ලැයිස්තුව • [M] සිතියම</div>
+    </div>
+
+    <!-- Top Center: Region Banner & Boss Bar -->
+    <div id="region-banner">රන්ගම සහ මහවැව් තැන්න</div>
+    <div id="boss-hud" class="hidden">
+      <div id="boss-name">කපිතාන් හෙන්රි — කළුකොටුවේ සෙන්පති</div>
+      <div class="boss-track"><div id="boss-fill"></div></div>
+    </div>
+    <div id="toast-banner"></div>
+
+    <!-- Top Right: Pin/Pav Dharma, Gold, Weather/Time -->
+    <div id="status-top-right">
+      <div id="karma-box" class="kandyan-panel">
+        <div class="karma-labels">
+          <span class="pav">පව් (ක්‍රෝධය)</span>
+          <b>ධර්ම තුලාව</b>
+          <span class="pin">පින් (කරුණාව)</span>
+        </div>
+        <div class="karma-bar">
+          <div class="karma-center"></div>
+          <div id="karma-dot" style="left: 50%">☸</div>
+        </div>
+      </div>
+      <div class="resource-row">
+        <span class="res-pill" title="රන් කාසි">🪙 <b id="hud-gold">50</b></span>
+        <span class="res-pill" title="ශිල්ප ලකුණු">✨ <b id="hud-sp">1</b></span>
+        <span class="res-pill" title="වේලාව සහ කාලගුණය ([T] වෙනස් කරන්න)">☀ <b id="hud-time">හිරු උදාව</b></span>
+        <span class="res-pill stealth-pill hidden" id="hud-stealth">🌿 සැඟවී ඇත</span>
+      </div>
+    </div>
+
+    <!-- Center Reticle & Parry Arc -->
+    <div id="reticle">
+      <div class="ret-dot"></div>
+      <div class="ret-ring" id="ret-ring"></div>
+      <div id="parry-flash"></div>
+    </div>
+
+    <!-- 3D Floating Quest Diamond, NPC Overhead Nameplate & Floating Combat Numbers -->
+    <div id="world-marker"><div class="diamond"></div><span id="marker-dist">0m</span></div>
+    <div id="npc-tag" class="hidden"><b id="npc-tag-name"></b><span id="npc-tag-role"></span></div>
+    <div id="combat-popups"></div>
+    <div id="interact-prompt" class="hidden">
+      <kbd id="prompt-key">E</kbd>
+      <span id="prompt-text">කතා කරන්න</span>
+    </div>
+
+    <!-- Bottom Left: Circular Topological Minimap & Vitality/Stamina -->
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="190" height="190" title="සිතියම විවෘත කිරීමට ඔබන්න [M]"></canvas>
+      <div class="compass-n">උ</div>
+      <div class="vital-bars">
+        <div class="v-row">
+          <span>ප්‍රාණය</span>
+          <div class="v-track hp"><div id="hp-fill"></div></div>
+          <b id="hp-txt">100</b>
+        </div>
+        <div class="v-row">
+          <span>ජවය</span>
+          <div class="v-track st"><div id="st-fill"></div></div>
+          <b id="st-txt">100</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Center: Sinhala Voice Subtitles -->
+    <div id="subtitle-box" class="hidden">
+      <div class="voice-wave"><i></i><i></i><i></i><i></i></div>
+      <div class="sub-content">
+        <b id="sub-speaker">දේවින්ද ගුරුන්නාන්සේ</b>
+        <span id="sub-text"></span>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Weapons & Quick Tools -->
+    <div id="weapon-hud" class="kandyan-panel">
+      <div class="w-slots">
+        <div class="w-slot active" data-w="0"><kbd>1</kbd><span>⚔ සිංහ අසිපත</span></div>
+        <div class="w-slot" data-w="1"><kbd>2</kbd><span>🏹 වන්නි දුන්න</span><em id="ammo-arrows">18</em></div>
+        <div class="w-slot" data-w="2"><kbd>3</kbd><span>🔫 කොටා තුවක්කුව</span><em id="ammo-bullets">8</em></div>
+        <div class="w-slot" data-w="3"><kbd>4</kbd><span>✊ අංගම් සටන්</span></div>
+      </div>
+      <div class="tool-row">
+        <button class="tool-pill" id="btn-potion" title="[H] ප්‍රාණ ඔසුව">🏺 ඔසු: <b id="cnt-potion">3</b> [H]</button>
+        <button class="tool-pill" id="btn-mount" title="[K] අසු කැඳවීම">🐚 අසු [K]</button>
+      </div>
+      <div class="tool-row">
+        <button class="tool-pill mantra-pill" id="btn-mantra" title="[Z] පුරාණ හෙළ මන්ත්‍ර බලය">🔥 මන්ත්‍ර: <b id="txt-mantra">ඇතාගේ බලේ</b> [Z]</button>
+      </div>
+    </div>
+
+    <!-- Quick Nav Bar Top Center-Left -->
+    <div id="quick-nav">
+      <button data-open="map">🗺 සිතියම [M]</button>
+      <button data-open="quests">📜 මෙහෙයුම් [J]</button>
+      <button data-open="bag">🎒 ඔසු මල්ල [B]</button>
+      <button data-open="skills">☸ කුසලතා [U]</button>
+      <button data-open="settings">🔊 හඬ සැකසුම් [P]</button>
+    </div>
+
+    <div id="damage-vignette"></div>
+  </div>
+
+  <!-- DIALOGUE MODAL (SINHALA INTERACTIVE CONVERSATION) -->
+  <div id="dialogue-modal" class="overlay-modal hidden">
+    <div class="dialogue-card kandyan-panel">
+      <div class="dlg-header">
+        <span class="dlg-role" id="dlg-role">ගුරුන්නාන්සේ</span>
+        <h3 id="dlg-name">දේවින්ද ගුරුන්නාන්සේ</h3>
+      </div>
+      <p id="dlg-body"></p>
+      <div id="dlg-choices" class="dlg-choices"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN INTERACTIVE KINGDOM MAP [M] -->
+  <div id="map-modal" class="overlay-modal hidden">
+    <div class="big-card kandyan-panel">
+      <div class="modal-top">
+        <h2>🗺 සිංහගිරි රාජධානියේ මහා සිතියම (3200m × 3200m)</h2>
+        <button class="close-btn" data-close="map">✕ වසන්න [M]</button>
+      </div>
+      <div class="map-layout">
+        <canvas id="world-map-canvas" width="680" height="520"></canvas>
+        <div class="map-sidebar">
+          <h4>ක්ෂණික ගමන් ස්ථාන (Fast Travel)</h4>
+          <p class="muted">ප්‍රදේශයක් මත ක්ලික් කර එතැනට ක්ෂණිකව ගමන් කරන්න, නැතහොත් සිතියම මත ක්ලික් කර මං සලකුණක් තබන්න.</p>
+          <div id="fast-travel-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUEST LOG [J] -->
+  <div id="quests-modal" class="overlay-modal hidden">
+    <div class="big-card kandyan-panel">
+      <div class="modal-top">
+        <h2>📜 මෙහෙයුම් පුස්කොළ පොත (ප්‍රධාන සහ අතුරු මෙහෙයුම්)</h2>
+        <button class="close-btn" data-close="quests">✕ වසන්න [J]</button>
+      </div>
+      <div class="quest-columns">
+        <div>
+          <h3>⚔ ප්‍රධාන කතා මෙහෙයුම් (Main Story)</h3>
+          <div id="main-quest-list" class="q-list"></div>
+        </div>
+        <div>
+          <h3>🏮 අතුරු සංස්කෘතික මෙහෙයුම් (Side Quests)</h3>
+          <div id="side-quest-list" class="q-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY & AYURVEDIC CRAFTING [B] -->
+  <div id="bag-modal" class="overlay-modal hidden">
+    <div class="big-card kandyan-panel">
+      <div class="modal-top">
+        <h2>🎒 ඔසු මල්ල සහ කම්මල් නිර්මාණ (Inventory &amp; Crafting)</h2>
+        <button class="close-btn" data-close="bag">✕ වසන්න [B]</button>
+      </div>
+      <div class="quest-columns">
+        <div>
+          <h3>🌿 සතු ද්‍රව්‍ය සහ පුරාවස්තු</h3>
+          <div id="bag-items" class="q-list"></div>
+        </div>
+        <div>
+          <h3>⚗ ඔසු සහ ආයුධ නිර්මාණය (Crafting)</h3>
+          <div id="craft-list" class="q-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKILL TREE [U] -->
+  <div id="skills-modal" class="overlay-modal hidden">
+    <div class="big-card kandyan-panel">
+      <div class="modal-top">
+        <h2>☸ අංගම් සහ රණ ශිල්ප කුසලතා මණ්ඩලය</h2>
+        <button class="close-btn" data-close="skills">✕ වසන්න [U]</button>
+      </div>
+      <p class="skill-points-banner">ඉතිරි ශිල්ප ලකුණු: <b id="modal-sp">1</b></p>
+      <div id="skills-grid" class="skills-grid"></div>
+    </div>
+  </div>
+
+  <!-- PAUSE & AUDIO SETTINGS MODAL [P] -->
+  <div id="settings-modal" class="overlay-modal hidden">
+    <div class="dialogue-card kandyan-panel">
+      <div class="modal-top">
+        <h2>🔊 හඬ සහ ක්‍රීඩා සැකසුම් (Audio &amp; Game Settings)</h2>
+        <button class="close-btn" data-close="settings">✕ වසන්න [P]</button>
+      </div>
+      <div class="settings-rows">
+        <label class="slider-row">
+          <span>🗣 සිංහල දෙබස් හඬ (Voice Volume)</span>
+          <input id="vol-voice" type="range" min="0" max="100" value="100" />
+        </label>
+        <label class="slider-row">
+          <span>🎵 පසුබිම් සංගීතය (Music Volume)</span>
+          <input id="vol-music" type="range" min="0" max="100" value="25" />
+        </label>
+        <label class="slider-row">
+          <span>⚔ සටන් සහ පරිසර හඬ (SFX Volume)</span>
+          <input id="vol-sfx" type="range" min="0" max="100" value="65" />
+        </label>
+      </div>
+      <div class="dlg-choices" style="margin-top:16px">
+        <button class="choice-btn" id="btn-test-voice">🔊 සිංහල හඬ පරීක්ෂා කරන්න (Test Studio Voice)</button>
+        <button class="choice-btn" data-close="settings">⚔ නැවත ක්‍රීඩාවට පිවිසෙන්න</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
